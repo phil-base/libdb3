@@ -1,7 +1,7 @@
 /**
  *
  * Copyright (c) 2006 Base Information Systems (http://www.base.com.au)
- * 
+ *
  * Permission is hereby granted, free of charge, to any person obtaining a copy of
  * this software and associated documentation files (the "Software"), to deal in
  * the Software without restriction, including without limitation the rights to
@@ -11,7 +11,7 @@
 
  * The above copyright notice and this permission notice shall be included in all
  * copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -39,13 +39,11 @@ int kf_dataulk(int unit)
 		lock.l_pid = getpid();
 
 		if(fcntl(DB, F_SETLKW, &lock) == -1)
-		{
-			fprintf(stderr, "kf_dataluk: could not unlock record\n");
-			exit(1);
-		}
+			ErrorMsg("kf_dataulk: could not unlock record");
 
 		LOCKED = NOT_LOCKED;
 		OFFSET = 0;
 	}
 #endif  /* UNIX */
+	return 0;
 }

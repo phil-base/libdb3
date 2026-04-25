@@ -1,7 +1,7 @@
 /**
  *
  * Copyright (c) 2006 Base Information Systems (http://www.base.com.au)
- * 
+ *
  * Permission is hereby granted, free of charge, to any person obtaining a copy of
  * this software and associated documentation files (the "Software"), to deal in
  * the Software without restriction, including without limitation the rights to
@@ -11,7 +11,7 @@
 
  * The above copyright notice and this permission notice shall be included in all
  * copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -27,77 +27,30 @@
 #include	<sys/types.h>
 #include	<sys/stat.h>
 
-#ifdef WINDOWS
-#include <time.h>
-
-extern HANDLE AppInstance;
-
-BOOL FAR PASCAL BaseLogoFunc(HWND hDlg, WORD wMsg, WORD wParam, DWORD lParam)
-{
-	if(wMsg == WM_INITDIALOG)
-		PostMessage(hDlg, WM_COMMAND, 0, 0L);
-	else if(wMsg == WM_COMMAND)
-	{
-		time_t start = time(NULL);
-		while(time(NULL) < start + 2)
-			Yield();
-		EndDialog(hDlg, 0);
-	}
-	return 0;
-}
-#endif /* WINDOWS */
-
 int kopen(int unit, char *filnam, int mode, long *keys, long *keylen, long *reclen)
 {
 	int		i;
 	int		openflags;
 
-#ifdef WINDOWS
-	static shown = FALSE;
-
-	if(!shown)
-	{
-		DialogBox(AppInstance, "BaseLogo", 0, BaseLogoFunc);
-		shown = TRUE;
-	}
-#endif /* WINDOWS */
-
-	/*
-	** Check that *keys < KF_MXKY
-	** and that all key lengths are < KF_MXKYLN
-	*/
-
 	if(mode == KF_CREAT)
 	{
 		if(*keys > KF_MXKY)
-		{
-			char buf[128];
-
-			sprintf(buf, "kopen: internal limit number of %d keys exceeded (%d)\n", KF_MXKY, *keys);
-			ErrorMsg(buf);
-			exit(1);
-		}
+			return K_INV;
 
 		for(i = 0; i < *keys; i++)
 		{
 			if(keylen[i] > KF_MXKYLN)
-			{
-				ErrorMsg("kopen: internal limit on key length exceeded\n");
-				exit(1);
-			}
+				return K_INV;
 
-			else if(!keylen[i] || !(*reclen))
-			{
-				ErrorMsg("kopen: record or key length not set\n");
-				exit(1);
-			}
+			if(!keylen[i] || !(*reclen))
+				return K_INV;
 		}
 	}
 
 	if(DB != 0)
 		return K_UIU;
 
-	switch (MODE = mode)
+	switch (mode)
 	{
 	case KF_READ:
 		openflags = O_RDONLY;
@@ -112,11 +65,17 @@ int kopen(int unit, char *filnam, int mode, long *keys, long *keylen, long *recl
 		break;
 
 	default:
-		ErrorMsg("kopen: unknown mode\n");
-		exit(1);
+		return K_INV;
 	}
 
+	MODE = mode;
 	DB = fr_open(filnam, openflags);
+	if(DB < 0)
+	{
+		DB = 0;
+		return K_NSF;
+	}
+
 	if(mode == KF_CREAT)
 	{
 		version.id = VERSION;
@@ -134,17 +93,14 @@ int kopen(int unit, char *filnam, int mode, long *keys, long *keylen, long *recl
 		}
 		fr_write(DB, DATAHEAD, &datahead, DATAHEAD_SZ);
 	}
-
 	else
 	{
 		fr_read(DB, VER_OFF, &version, VER_SZ);
 		if(version.id != VERSION || version.sub_ver != SUB_VER)
 		{
-			char buf[128];
-
-			sprintf(buf, "kopen: different database versions (%ld.%ld)\n", version.id, version.sub_ver);
-			ErrorMsg(buf);
-			exit(1);
+			fr_close(DB);
+			DB = 0;
+			return K_VER;
 		}
 
 		fr_read(DB, DATAHEAD, &datahead, DATAHEAD_SZ);

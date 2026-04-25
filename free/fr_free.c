@@ -1,7 +1,7 @@
 /**
  *
  * Copyright (c) 2006 Base Information Systems (http://www.base.com.au)
- * 
+ *
  * Permission is hereby granted, free of charge, to any person obtaining a copy of
  * this software and associated documentation files (the "Software"), to deal in
  * the Software without restriction, including without limitation the rights to
@@ -11,7 +11,7 @@
 
  * The above copyright notice and this permission notice shall be included in all
  * copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -29,10 +29,7 @@ void fr_free(int fd, long offset, unsigned int blen)
 {
 	/* check block to be freed > minimum size */
 	if (blen < sizeof fr_info)
-	{
 		ErrorMsg("fr_free: block too small to be freed");
-		exit(1);
-	}
 
 	/* read free block information from start of file */
 	fr_read(fd, 0L, &fr_info, sizeof fr_info);

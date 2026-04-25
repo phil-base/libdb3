@@ -24,8 +24,8 @@
 
 #include 	"btree.h"
 
-page_t		pg_a;
-page_t		pg_b;
-page_t		pg_c;
-page_t		pg_p;
-bt_head_t	bt_head;
+page_t		pg_a    = {0};
+page_t		pg_b    = {0};
+page_t		pg_c    = {0};
+page_t		pg_p    = {0};
+bt_head_t	bt_head = {0};

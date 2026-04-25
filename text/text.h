@@ -22,7 +22,7 @@
  *
  */
 
-#include "..\free\free.h"
+#include "db3.h"
 
 #ifdef __cplusplus
 extern "C"	long	tx_write(int fd, long offset, char *buf);

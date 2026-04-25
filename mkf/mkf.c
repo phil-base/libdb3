@@ -24,6 +24,6 @@
 
 #include 	"mkf.h"
 
-struct version_t	version;
-struct _DATAHEAD datahead;
-struct _KF_UNITS kf_units[MXUNITS];
+struct version_t	version        = {0};
+struct _DATAHEAD	datahead       = {0};
+struct _KF_UNITS	kf_units[MXUNITS] = {0};

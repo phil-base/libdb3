@@ -28,10 +28,10 @@
  *	ktraverse() - traverse the btree, doing fn for each record
  */
 
-void *databuf;
-void (*fn)(const void *);
-void kfn(int fd, long offset);
-int len;
+static void *databuf;
+static void (*fn)(const void *);
+static void kfn(int fd, long offset);
+static int len;
 
 int ktraverse(int unit, int keyno, void (*_fn)(const void *))
 {
@@ -53,6 +53,7 @@ int ktraverse(int unit, int keyno, void (*_fn)(const void *))
 #ifdef  UNIX
 		kf_indxlk(unit, KF_OFF);
 #endif  /* UNIX */
+	return 0;
 }
 
 void kfn(int fd, long offset)

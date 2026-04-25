@@ -1,7 +1,7 @@
 /**
  *
  * Copyright (c) 2006 Base Information Systems (http://www.base.com.au)
- * 
+ *
  * Permission is hereby granted, free of charge, to any person obtaining a copy of
  * this software and associated documentation files (the "Software"), to deal in
  * the Software without restriction, including without limitation the rights to
@@ -11,7 +11,7 @@
 
  * The above copyright notice and this permission notice shall be included in all
  * copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -23,7 +23,8 @@
  */
 
 #include	<stdio.h>
-#include <string.h>
+#include	<string.h>
+#include	<unistd.h>
 #include	"free.h"
 
 void fr_fill(int fd, long offset, char filler, unsigned int blen)
@@ -31,22 +32,20 @@ void fr_fill(int fd, long offset, char filler, unsigned int blen)
 	void	*p;
 
 	if((p = malloc(blen)) == NULL)
-	{
 		ErrorMsg("fr_fill: out of memory");
-		exit(1);
-	}
+
 	(void)memset(p, filler, blen);
 
-	if(lseek(fd, offset, 0) == -1)
+	if(lseek(fd, offset, SEEK_SET) == -1)
 	{
+		free(p);
 		ErrorMsg("fr_fill: lseek");
-		exit(1);
 	}
-	if(write(fd, p, blen) != blen)
+	if(write(fd, p, blen) != (ssize_t)blen)
 	{
+		free(p);
 		ErrorMsg("fr_fill: write");
-		exit(1);
 	}
 
-	(void)free(p);
+	free(p);
 }

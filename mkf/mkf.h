@@ -32,6 +32,7 @@
 #include    <fcntl.h>
 #include    <stdlib.h>
 #include    <string.h>
+#include    <unistd.h>
 #include    "db3.h"
 
 struct version_t

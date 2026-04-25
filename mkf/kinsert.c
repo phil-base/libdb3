@@ -51,10 +51,7 @@ int kinsert(int unit, void *key, void *buff)
 #endif	/* DEBUG */
 
 		if(bt_insert(DB, BH_OFF(keyno), KEY(key, keyno), &offset) == K_RE)
-		{
-			ErrorMsg("Error: attempt to insert a record that already exists\n");
-			exit(-1);
-		}
+			ErrorMsg("kinsert: internal consistency error: duplicate key in index");
 	}
 
 	return K_OK;

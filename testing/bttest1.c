@@ -1,7 +1,7 @@
 /**
  *
  * Copyright (c) 2006 Base Information Systems (http://www.base.com.au)
- * 
+ *
  * Permission is hereby granted, free of charge, to any person obtaining a copy of
  * this software and associated documentation files (the "Software"), to deal in
  * the Software without restriction, including without limitation the rights to
@@ -11,7 +11,7 @@
 
  * The above copyright notice and this permission notice shall be included in all
  * copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -27,24 +27,10 @@
 #include	<stdlib.h>
 #include	<time.h>
 #include	<string.h>
+#include	<unistd.h>
 #include	"db3.h"
 
 #define	UNIT	1
-#define	MXTEXT	9
-
-char	*text[] =
-{
-    "K_OK",
-    "K_NRS",
-    "K_NSR",
-    "K_RIU",
-    "K_NSF",
-    "K_UIU",
-    "K_RE",
-    "IS_LOCKED",
-    "NOT_LOCKED",
-};
-
 typedef struct rec_t	rec_t;
 
 struct rec_t
@@ -52,9 +38,7 @@ struct rec_t
 	char key[10];
 };
 
-main(argc, argv)
-int		argc;
-char	*argv[];
+int main(int argc, char *argv[])
 {
 	long	keys;
 	long	keylen;
@@ -64,13 +48,11 @@ char	*argv[];
 	int	num_records;
 	long	start,
 		insert,
-		list,
-		delete;
+		lst,
+		del;
 
 	 rec_t	rec;
 	 char	buff[15];
-
-	/*_fmode = O_BINARY;*/
 
 	if(argc >= 2)
 		num_records = atoi(argv[1]);
@@ -94,8 +76,8 @@ char	*argv[];
 	printf("TEST INSERT\nInserting %d records\n", num_records);
 	for(i = 0; i < num_records; i++)
 	{
-		sprintf(&buff[7], "%d", i + 1);
-		printf(buff);
+		snprintf(&buff[7], sizeof(buff) - 7, "%d", i + 1);
+		printf("%s", buff);
 
 		for(j = 0; j < 9; j++)
 			rec.key[j] = (char)('A' + (rand() % 53));
@@ -122,7 +104,7 @@ char	*argv[];
 			printf("%d:\t%.10s <%s>\r", ++i, rec.key, buff);
 
 		printf("\n\nListing took %ld seconds\n\n",
-				(list = time(NULL)) - insert);
+				(lst = time(NULL)) - insert);
 
 		printf("Deleting every second record:\n");
 
@@ -137,7 +119,7 @@ char	*argv[];
 		}
 
 		printf("\n\nDeleting took %ld seconds\n\n",
-				(delete = time(NULL)) - list);
+				(del = time(NULL)) - lst);
 
 		printf("\n\nListing:\n");
 		i = 0;
@@ -146,7 +128,7 @@ char	*argv[];
 			printf("%d:\t%.10s <%s>\r", ++i, rec.key, buff);
 
 		printf("\n\nSecond listing took %ld seconds\n\n",
-				time(NULL) - delete);
+				time(NULL) - del);
 
 		printf("\n\nEverything took %ld seconds\n", time(NULL) - start);
 	}

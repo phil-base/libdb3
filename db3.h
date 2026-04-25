@@ -1,7 +1,7 @@
 /**
  *
  * Copyright (c) 2006 Base Information Systems (http://www.base.com.au)
- * 
+ *
  * Permission is hereby granted, free of charge, to any person obtaining a copy of
  * this software and associated documentation files (the "Software"), to deal in
  * the Software without restriction, including without limitation the rights to
@@ -11,7 +11,7 @@
 
  * The above copyright notice and this permission notice shall be included in all
  * copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -32,30 +32,40 @@
 
 /* internal limits */
 #define KF_MXKY     5
-#define KF_MXKYLN       128
+#define KF_MXKYLN   128
 
 /* open modes */
-#define KF_READ         0
-#define KF_CREAT                1
-#define KF_UPDT         2
+#define KF_READ     0
+#define KF_CREAT    1
+#define KF_UPDT     2
 
 /* return codes */
-#define K_OK    0
-#define K_NRS   1
-#define K_NSR   2
-#define K_RIU   3
-#define K_NSF   4
-#define K_UIU   5
-#define K_RE    6
+#define K_OK    0   /* success */
+#define K_NRS   1   /* no record selected */
+#define K_NSR   2   /* no such record */
+#define K_RIU   3   /* record in use (locked) */
+#define K_NSF   4   /* no such file / open failed */
+#define K_UIU   5   /* unit in use */
+#define K_RE    6   /* record exists (duplicate key) */
+#define K_INV   9   /* invalid argument */
+#define K_VER   10  /* database version mismatch */
 
-#ifdef WINDOWS
-#include <windows.h>
-#define ErrorMsg(s) MessageBox(0, s, "DB3 Internal Error", MB_OK | MB_ICONHAND)
-extern HANDLE AppInstance;
+/*
+** Error callback — called on fatal I/O errors before aborting.
+** The handler MUST NOT return; if it does, abort() is called.
+** The default behaviour (no handler set) is: perror(msg) then abort().
+*/
+typedef void (*db3_error_fn)(const char *msg);
+void db3_set_error_handler(db3_error_fn fn);
 
-#else
-#define ErrorMsg(s) perror(s)
-#endif /* WINDOWS */
+/* Internal fatal-error sink — use ErrorMsg() rather than calling directly. */
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((noreturn))
+#endif
+void _db3_fatal(const char *msg);
+
+/* Route all internal error messages through the fatal handler. */
+#define ErrorMsg(s) _db3_fatal(s)
 
 #ifndef __cplusplus
 long bt_create(int fd, int ksize);

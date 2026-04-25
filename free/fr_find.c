@@ -1,7 +1,7 @@
 /**
  *
  * Copyright (c) 2006 Base Information Systems (http://www.base.com.au)
- * 
+ *
  * Permission is hereby granted, free of charge, to any person obtaining a copy of
  * this software and associated documentation files (the "Software"), to deal in
  * the Software without restriction, including without limitation the rights to
@@ -11,7 +11,7 @@
 
  * The above copyright notice and this permission notice shall be included in all
  * copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,7 +22,8 @@
  *
  */
 
-#include	"free.h" 
+#include	<unistd.h>
+#include	"free.h"
 
 long fr_find(int fd, unsigned int blen)
 {
@@ -53,11 +54,8 @@ long fr_find(int fd, unsigned int blen)
 	}
 
 	/* OK, so we have to go to the EOF */
-	if((found = lseek(fd, 0L, 2)) == -1L)
-	{
+	if((found = lseek(fd, 0L, SEEK_END)) == -1L)
 		ErrorMsg("fr_find: lseek");
-		exit(1);
-	}
 
 	/* write nulls to change EOF */
 	fr_fill(fd, found, '\0', blen);

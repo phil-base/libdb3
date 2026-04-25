@@ -1,0 +1,10 @@
+# Build artifacts
+*.o
+*.a
+build/
+
+# Test data files
+testing/bttest.dat
+testing/kftest.dat
+bttest.dat
+kftest.dat

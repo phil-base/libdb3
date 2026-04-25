@@ -1,7 +1,7 @@
 /**
  *
  * Copyright (c) 2006 Base Information Systems (http://www.base.com.au)
- * 
+ *
  * Permission is hereby granted, free of charge, to any person obtaining a copy of
  * this software and associated documentation files (the "Software"), to deal in
  * the Software without restriction, including without limitation the rights to
@@ -11,7 +11,7 @@
 
  * The above copyright notice and this permission notice shall be included in all
  * copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -23,23 +23,28 @@
  */
 
 #include <stdio.h>
-#include	"db3.h"
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include "db3.h"
 
 #define	UNIT	1
 #define	UNIT_2	2
-#define	MXTEXT	9
+#define	MXTEXT	11
 
-char	*text[] =
+static const char *text[] =
 {
-    "K_OK",
-    "K_NRS",
-    "K_NSR",
-    "K_RIU",
-    "K_NSF",
-    "K_UIU",
-    "K_RE",
-    "IS_LOCKED",
-    "NOT_LOCKED",
+    "K_OK",         /* 0 */
+    "K_NRS",        /* 1 */
+    "K_NSR",        /* 2 */
+    "K_RIU",        /* 3 */
+    "K_NSF",        /* 4 */
+    "K_UIU",        /* 5 */
+    "K_RE",         /* 6 */
+    "IS_LOCKED",    /* 7 */
+    "NOT_LOCKED",   /* 8 */
+    "K_INV",        /* 9 */
+    "K_VER",        /* 10 */
 };
 
 typedef struct key_t	key_t;
@@ -48,15 +53,15 @@ typedef struct rec_t	rec_t;
 
 struct key_t
 {
-    char	a[4];
-    char	b[10];
-    char	c[1];
-    char	d[4];
+    char	a[5];   /* DB key length = 4 */
+    char	b[11];  /* DB key length = 10 */
+    char	c[2];   /* DB key length = 1 */
+    char	d[5];   /* DB key length = 4 */
 };
 
 struct data_t
 {
-    char	d[8];
+    char	d[16];  /* 16 bytes: rlen=8 stored in DB, larger local buffer */
 };
 
 struct rec_t
@@ -65,10 +70,7 @@ struct rec_t
     data_t	data;
 };
 
-int	display(should, func, was)
-char	*should;
-char	*func;
-int	was;
+static int display(const char *should, const char *func, int was)
 {
 	if (was >= MXTEXT)
 	{
@@ -80,7 +82,7 @@ int	was;
 	return 0;
 }
 
-main()
+int main(void)
 {
 	int		status;
 
@@ -109,7 +111,7 @@ main()
 	strcpy(rec.key.b, "abcdefghij");
 	strcpy(rec.key.c, "1");
 	strcpy(rec.key.d, "4321");
-	strcpy(rec.data.d, "record 1  ");
+	strcpy(rec.data.d, "record 1");
 	status = kinsert(UNIT, (char *)&rec.key, (char *)&rec.data);
 	display("K_OK", "kinsert", status);
 
@@ -121,7 +123,7 @@ main()
 	strcpy(rec.key.b, "cdefghijkl");
 	strcpy(rec.key.c, "4");
 	strcpy(rec.key.d, "3210");
-	strcpy(rec.data.d, "record 2  ");
+	strcpy(rec.data.d, "record 2");
 	status = kinsert(UNIT, &rec.key, &rec.data);
 	display("K_OK", "kinsert", status);
 
@@ -129,7 +131,7 @@ main()
 	strcpy(rec.key.b, "bcdefghijk");
 	strcpy(rec.key.c, "2");
 	strcpy(rec.key.d, "2109");
-	strcpy(rec.data.d, "record 3  ");
+	strcpy(rec.data.d, "record 3");
 	status = kinsert(UNIT, &rec.key, &rec.data);
 	display("K_OK", "kinsert", status);
 
@@ -137,7 +139,7 @@ main()
 	strcpy(rec.key.b, "efghijklmn");
 	strcpy(rec.key.c, "3");
 	strcpy(rec.key.d, "0987");
-	strcpy(rec.data.d, "record 4  ");
+	strcpy(rec.data.d, "record 4");
 	status = kinsert(UNIT, &rec.key, &rec.data);
 	display("K_OK", "kinsert", status);
 
@@ -145,7 +147,7 @@ main()
 	strcpy(rec.key.b, "defghijklm");
 	strcpy(rec.key.c, "5");
 	strcpy(rec.key.d, "1098");
-	strcpy(rec.data.d, "record 5  ");
+	strcpy(rec.data.d, "record 5");
 	status = kinsert(UNIT, &rec.key, &rec.data);
 	display("K_OK", "kinsert", status);
 
