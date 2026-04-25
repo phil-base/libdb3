@@ -1,0 +1,15 @@
+DB3 - Database
+
+A C database library.  Supports dynamic free space management, B-Trees, and a 
+multi-keyed record based database.  Includes a prototype text database.  The
+programmatic interface is reminsicent of the Sculptor database.
+
+The target operating system is UNIX.  The Windows code is untested and should be 
+considered unsupported.
+
+There is no documentation at this stage.  The testing directory contains some 
+example programs.
+
+For licensing information see LICENSE.
+
+For version information see CHANGELIST.
