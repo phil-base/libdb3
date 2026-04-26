@@ -27,18 +27,19 @@
 
 void fr_free(int fd, int64_t offset, unsigned int blen)
 {
-	/* check block to be freed > minimum size */
-	if (blen < sizeof fr_info)
+	info_t head;
+
+	if (blen < sizeof head)
 		ErrorMsg("fr_free: block too small to be freed");
 
-	/* read free block information from start of file */
-	fr_read(fd, 0L, &fr_info, sizeof fr_info);
+	/* read free list head from start of file */
+	fr_read(fd, 0, &head, sizeof head);
 
-	/* write free block info into new free block */
-	fr_info.size = blen;
-	fr_write(fd, offset, &fr_info, sizeof fr_info);
+	/* write the free-list link into the block being freed */
+	head.size = blen;
+	fr_write(fd, offset, &head, sizeof head);
 
-	/* new free block as first free block */
-	fr_info.next = offset;
-	fr_write(fd, 0L, &fr_info, sizeof fr_info);
+	/* chain freed block at front of free list */
+	head.next = offset;
+	fr_write(fd, 0, &head, sizeof head);
 }

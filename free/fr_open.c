@@ -29,9 +29,6 @@
 #include	<unistd.h>
 #include	"free.h"
 
-info_t	fr_info  = {0};
-int		_fr_mode = 0;
-
 /* ------------------------------------------------------------------ */
 /* Error handler                                                        */
 /* ------------------------------------------------------------------ */
@@ -63,9 +60,10 @@ int fr_open(char *name, int flags)
 
 	if(flags & O_CREAT)
 	{
+		info_t fi = {0};
 		if((tfd = creat(name, 0600)) == -1)
 			return -1;
-		fr_write(tfd, 0L, &fr_info, sizeof fr_info);
+		fr_write(tfd, 0L, &fi, sizeof fi);
 		close(tfd);
 	}
 

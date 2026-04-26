@@ -26,5 +26,5 @@
 
 int64_t fr_zero(void)
 {
-    return (int64_t)(sizeof fr_info);
+    return (int64_t)(sizeof(info_t));
 }

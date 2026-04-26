@@ -39,10 +39,6 @@ struct info_t
 	uint32_t size;
 };
 
-/* external variables */
-extern info_t	fr_info;
-extern int		_fr_mode;
-
 /* definitions */
 #define	FR_LOADFAST	0x01
 

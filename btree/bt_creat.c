@@ -27,10 +27,10 @@
 
 int64_t bt_create(int fd, int ksize)
 {
-	int64_t offset;
+	int64_t   offset;
+	bt_head_t bt_head = {0};
 
 	offset = fr_find(fd, BT_HEAD_SZ);
-//	bt_head.root = fr_find(fd, PAGE_SZ(ksize));
 	bt_head.root = 0;
 	bt_head.ksize = ksize;
 	fr_write(fd, offset, &bt_head, BT_HEAD_SZ);

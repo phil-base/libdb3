@@ -27,37 +27,33 @@
 
 int64_t fr_find(int fd, unsigned int blen)
 {
-	static int64_t  found;
-	static int64_t  fl;
-	static info_t   itemp;
+	int64_t found;
+	int64_t fl;
+	info_t  head;
+	info_t  itemp;
 
-	/* are we in a hurry ? */
-	if(!(_fr_mode & FR_LOADFAST))
+	/* scan the free list for a block large enough */
+	fr_read(fd, (fl = 0), &head, sizeof head);
+
+	while((found = head.next) != 0)
 	{
-		/* find free block */
-		fr_read(fd, (fl = 0L), &fr_info, sizeof fr_info);
-
-		while((found = fr_info.next) != 0L)
+		fr_read(fd, head.next, &head, sizeof head);
+		if(head.size >= blen)
 		{
-			fr_read(fd, fr_info.next, &fr_info, sizeof fr_info);
-			if(fr_info.size >= blen)
-			{
-				fr_read(fd, fl, &itemp, sizeof fr_info);
-				itemp.next = fr_info.next;
-				fr_write(fd, fl, &itemp, sizeof fr_info);
+			fr_read(fd, fl, &itemp, sizeof itemp);
+			itemp.next = head.next;
+			fr_write(fd, fl, &itemp, sizeof itemp);
 
-				fr_fill(fd, found, '\0', blen);
-				return found;
-			}
-			fl = found;
+			fr_fill(fd, found, '\0', blen);
+			return found;
 		}
+		fl = found;
 	}
 
-	/* OK, so we have to go to the EOF */
+	/* no suitable free block — append at EOF */
 	if((found = lseek(fd, 0L, SEEK_END)) == (off_t)-1)
 		ErrorMsg("fr_find: lseek");
 
-	/* write nulls to change EOF */
 	fr_fill(fd, found, '\0', blen);
 	return found;
 }

@@ -1,7 +1,7 @@
 /**
  *
  * Copyright (c) 2006 Base Information Systems (http://www.base.com.au)
- * 
+ *
  * Permission is hereby granted, free of charge, to any person obtaining a copy of
  * this software and associated documentation files (the "Software"), to deal in
  * the Software without restriction, including without limitation the rights to
@@ -11,7 +11,7 @@
 
  * The above copyright notice and this permission notice shall be included in all
  * copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -23,73 +23,19 @@
  */
 
 #include <inttypes.h>
+#include <string.h>
 #include "btree.h"
 
 int bt_gtkey(int fd, int64_t bh_off, void *key, int64_t *data)
 {
-	int 	ksize;
+	bt_ctx_t ctx = {0};
 
-#ifdef FASTNEXT
-	int	status, l, r, c;
-	static char    key_buf[KF_MXKYLN] = "";
-	static int     last_fd = -1;
-	static int64_t last_bh_off = -1;
-#endif /* FASTNEXT */
+	fr_read(fd, bh_off, &ctx.head, BT_HEAD_SZ);
 
-	fr_read(fd, bh_off, &bt_head, BT_HEAD_SZ);
-	ksize = bt_head.ksize;
-
-#ifdef FASTNEXT
-	/*
-	** Check if we've still got the last page
-	*/
-
-	if(last_fd == fd && last_bh_off == bh_off
-		&& !memcmp(pg_a.key, key_buf, PAGE_KLEN(ksize)))
-		for(l = 1, r = pg_a.n_page; r >= l;)
-		{
-			c = (l + r) / 2;
-
-			if((status = bt_keycmp(key, P_KEY(ksize, pg_a.key, c - 1), ksize))
-				== BT_EQ)
-			{
-				if(next(fd, ksize, c, key_buf, data) == K_OK)
-				{
-					bt_keycp(key, 0, key_buf, 0, ksize);
-					memcpy(key_buf, pg_a.key, ksize);
-					return K_OK;
-				}
-				else
-					break;
-			}
-
-			else if(status == BT_LT)
-				r = c - 1;
-
-			if(status == BT_GT)
-				l = c + 1;
-		}
-
-	if((status = gtkey(fd, ksize, bt_head.root, key, data)) == K_OK)
-	{
-		last_bh_off = bh_off;
-		last_fd = fd;
-		memcpy(key_buf, pg_a.key, ksize);
-	}
-	else
-	{
-		last_bh_off = -1;
-
-		last_fd = -1;
-		*key_buf = 0;
-	}
-	return status;
-#else /* NOT FASTNEXT */
-	return gtkey(fd, ksize, bt_head.root, key, data);
-#endif /* FASTNEXT */
+	return gtkey(fd, ctx.head.ksize, ctx.head.root, key, data, &ctx);
 }
 
-int gtkey(int fd, int ksize, int64_t ao, void *key, int64_t *data)
+int gtkey(int fd, int ksize, int64_t ao, void *key, int64_t *data, bt_ctx_t *ctx)
 {
 	int     c, l, r, m;
 	int     status;
@@ -102,14 +48,14 @@ int gtkey(int fd, int ksize, int64_t ao, void *key, int64_t *data)
 	fprintf(stderr, "gtkey: ksize=%d, page_off=%" PRId64 ", data=%" PRId64 "\n", ksize, ao, *data);
 #endif /* DEBUG */
 
-	fr_read(fd, ao, &pg_a, PAGE_SZ(ksize));
+	fr_read(fd, ao, &ctx->a, PAGE_SZ(ksize));
 
-	m = pg_a.n_page;
+	m = ctx->a.n_page;
 
 	for(l = 1, r = m; r >= l;)
 	{
 		c = (l + r) / 2;
-		if(((status = bt_keycmp(key, P_KEY(ksize, pg_a.key, c - 1), ksize))
+		if(((status = bt_keycmp(key, P_KEY(ksize, ctx->a.key, c - 1), ksize))
 			== BT_LT) || (status == BT_EQ))
 			r = c - 1;
 
@@ -118,40 +64,40 @@ int gtkey(int fd, int ksize, int64_t ao, void *key, int64_t *data)
 	}
 
 	if(l - r > 1)
-		return next(fd, ksize, c, key, data);
+		return next(fd, ksize, c, key, data, ctx);
 
-	qo = (r == 0) ? pg_a.p0 : pg_a.e[r - 1].p;
+	qo = (r == 0) ? ctx->a.p0 : ctx->a.e[r - 1].p;
 
-	if(((status = gtkey(fd, ksize, qo, key, data)) != K_OK) && (l <= m))
+	if(((status = gtkey(fd, ksize, qo, key, data, ctx)) != K_OK) && (l <= m))
 	{
-		fr_read(fd, ao, &pg_a, PAGE_SZ(ksize));
-		*data = pg_a.e[l - 1].offset;
-		bt_keycp(key, 0, pg_a.key, l - 1, ksize);
+		fr_read(fd, ao, &ctx->a, PAGE_SZ(ksize));
+		*data = ctx->a.e[l - 1].offset;
+		bt_keycp(key, 0, ctx->a.key, l - 1, ksize);
 		return K_OK;
 	}
 
 	return status;
 }
 
-int next(int fd, int ksize, int c, void *key, int64_t *data)
+int next(int fd, int ksize, int c, void *key, int64_t *data, bt_ctx_t *ctx)
 {
-	if((c == pg_a.n_page) && (pg_a.e[c - 1].p == 0))
+	if((c == ctx->a.n_page) && (ctx->a.e[c - 1].p == 0))
 		return K_NSR;
 
-	else if(pg_a.e[c - 1].p != 0)
+	else if(ctx->a.e[c - 1].p != 0)
 	{
-		fr_read(fd, pg_a.e[c - 1].p, &pg_a, PAGE_SZ(ksize));
-		while(pg_a.p0 != 0)
-			fr_read(fd, pg_a.p0, &pg_a, PAGE_SZ(ksize));
+		fr_read(fd, ctx->a.e[c - 1].p, &ctx->a, PAGE_SZ(ksize));
+		while(ctx->a.p0 != 0)
+			fr_read(fd, ctx->a.p0, &ctx->a, PAGE_SZ(ksize));
 
-		bt_keycp(key, 0, pg_a.key, 0, ksize);
-		*data = pg_a.e[0].offset;
+		bt_keycp(key, 0, ctx->a.key, 0, ksize);
+		*data = ctx->a.e[0].offset;
 	}
 
 	else
 	{
-		bt_keycp(key, 0, pg_a.key, c, ksize);
-		*data = pg_a.e[c].offset;
+		bt_keycp(key, 0, ctx->a.key, c, ksize);
+		*data = ctx->a.e[c].offset;
 	}
 
 	return K_OK;

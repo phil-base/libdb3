@@ -32,7 +32,6 @@ add_library(db3 STATIC
     btree/bt_remov.c
     btree/bt_trav.c
     btree/bt_undfl.c
-    btree/btree.c
     mkf/kcheck.c
     mkf/kclose.c
     mkf/kdelete.c

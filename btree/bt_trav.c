@@ -28,6 +28,8 @@ void traverse(int fd, int ksize, int64_t ao, void (*fn)(int, int64_t));
 
 void bt_traverse(int fd, int64_t bh_off, void (*fn)(int, int64_t))
 {
+	bt_head_t bt_head = {0};
+
 	fr_read(fd, bh_off, &bt_head, BT_HEAD_SZ);
 
 	traverse(fd, bt_head.ksize, bt_head.root, fn);
