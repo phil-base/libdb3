@@ -24,16 +24,16 @@
 
 #include "btree.h"
 
-int bt_remove(int fd, int ksize, long ao, long po, int k)
+int bt_remove(int fd, int ksize, int64_t ao, int64_t po, int k)
 {
-	long	qo;
-	int 	mp;
+	int64_t qo;
+	int     mp;
 
 	fr_read(fd, po, &pg_p, PAGE_SZ(ksize));
 	mp = pg_p.n_page;
 	qo = pg_p.e[mp - 1].p;
 
-	if(qo != 0L)
+	if(qo != 0)
 	{
 		if(bt_remove(fd, ksize, ao, qo, k) == B_SPLIT)
 			return bt_underflow(fd, ksize, po, qo, mp);

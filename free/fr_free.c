@@ -25,7 +25,7 @@
 #include	<stdio.h>
 #include	"free.h"
 
-void fr_free(int fd, long offset, unsigned int blen)
+void fr_free(int fd, int64_t offset, unsigned int blen)
 {
 	/* check block to be freed > minimum size */
 	if (blen < sizeof fr_info)

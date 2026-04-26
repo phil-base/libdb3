@@ -25,7 +25,7 @@
 #include	<stdlib.h>
 #include	"db3.h"
 
-char *tx_read(int fd, long offset, char *buf)
+char *tx_read(int fd, int64_t offset, char *buf)
 {
 	int		len;
 

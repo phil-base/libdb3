@@ -29,7 +29,7 @@ int kdelete(int unit, int keyno, void *key)
 	int	i,
 			status;
 	char	key_buf[KF_MXKY * KF_MXKYLN];
-	long	offset;
+	int64_t offset;
 
 	if((status = bt_eqkey(DB, BH_OFF(keyno), KEY(key, keyno), &offset)) != K_OK)
 		return status;

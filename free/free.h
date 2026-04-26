@@ -27,6 +27,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdint.h>
 #include <unistd.h>
 
 #include "db3.h"
@@ -34,8 +35,8 @@
 typedef struct info_t   info_t;
 struct info_t
 {
-	 unsigned long	next;
-	 unsigned long	size;
+	int64_t  next;
+	uint32_t size;
 };
 
 /* external variables */

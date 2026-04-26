@@ -25,17 +25,17 @@
 #include	"db3.h"
 #include <string.h>
 
-long tx_write(int fd, long offset, char *buf)
+int64_t tx_write(int fd, int64_t offset, char *buf)
 {
-	long	new_offset;
-	int	blen;
-	int	len;
+	int64_t new_offset;
+	int     blen;
+	int     len;
 
 	/* init */
 	blen = strlen(buf);
 
 	/* find new database area if required */
-	if(offset == 0L)	/* new string */
+	if(offset == 0)	/* new string */
 		new_offset = fr_find(fd, blen + sizeof(int));
 	else
 	{
@@ -51,7 +51,7 @@ long tx_write(int fd, long offset, char *buf)
 
 	/* write the record */
 	fr_write(fd, new_offset, &blen, sizeof(int));
-	fr_write(fd, new_offset + sizeof(int), buf, blen);
+	fr_write(fd, new_offset + (int64_t)sizeof(int), buf, blen);
 
 	return new_offset;
 }

@@ -27,7 +27,7 @@
 int kseekkey(int unit, int keyno, void *key)
 {
 	int	status;
-	long	offset;
+	int64_t offset;
 
 #ifdef  UNIX
 	kf_indxlk(unit, KF_RDLK);

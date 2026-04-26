@@ -30,7 +30,7 @@
 
 static void *databuf;
 static void (*fn)(const void *);
-static void kfn(int fd, long offset);
+static void kfn(int fd, int64_t offset);
 static int len;
 
 int ktraverse(int unit, int keyno, void (*_fn)(const void *))
@@ -56,7 +56,7 @@ int ktraverse(int unit, int keyno, void (*_fn)(const void *))
 	return 0;
 }
 
-void kfn(int fd, long offset)
+void kfn(int fd, int64_t offset)
 {
 	/* read in the full key and data record */
 	fr_read(fd, offset, databuf, len);

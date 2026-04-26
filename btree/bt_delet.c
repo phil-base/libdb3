@@ -24,7 +24,7 @@
 
 #include "btree.h"
 
-int bt_delete(int fd, long bh_off, void *key)
+int bt_delete(int fd, int64_t bh_off, void *key)
 {
 	int status;
 	bt_head_t	head;
@@ -46,16 +46,13 @@ int bt_delete(int fd, long bh_off, void *key)
 	return status;
 }
 
-int bt_del(int fd, int ksize, long ao, void *key)
+int bt_del(int fd, int ksize, int64_t ao, void *key)
 {
-	int	i,
-			k,
-			l,
-			r;
-	int	status;
-	long	qo;
+	int     i, k, l, r;
+	int     status;
+	int64_t qo;
 
-	if(ao == 0L)
+	if(ao == 0)
 		return K_NSR;
 
 	fr_read(fd, ao, &pg_a, PAGE_SZ(ksize));
@@ -77,7 +74,7 @@ int bt_del(int fd, int ksize, long ao, void *key)
 
 	if(l - r > 1)
 	{
-		if(qo == 0L)		// simple case: item has no sub-tree
+		if(qo == 0)		/* simple case: item has no sub-tree */
 		{
 			--pg_a.n_page;
 

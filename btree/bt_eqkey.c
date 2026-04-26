@@ -24,22 +24,20 @@
 
 #include "btree.h"
 
-int bt_eqkey(int fd, long bh_off, void *key, long *data)
+int bt_eqkey(int fd, int64_t bh_off, void *key, int64_t *data)
 {
 	fr_read(fd, bh_off, &bt_head, BT_HEAD_SZ);
 
 	return eqkey(fd, bt_head.ksize, bt_head.root, key, data);
 }
 
-int eqkey(int fd, int ksize, long ao, void *key, long *data)
+int eqkey(int fd, int ksize, int64_t ao, void *key, int64_t *data)
 {
-	int	status;
-	int	k,
-			l,
-			r;
-	long	qo;
+	int     status;
+	int     k, l, r;
+	int64_t qo;
 
-	if(ao == 0L)
+	if(ao == 0)
 		return K_NSR;
 
 	fr_read(fd, ao, &pg_a, PAGE_SZ(ksize));

@@ -22,20 +22,21 @@
  *
  */
 
+#include <inttypes.h>
 #include "btree.h"
 
-long bt_create(int fd, int ksize)
+int64_t bt_create(int fd, int ksize)
 {
-	long offset;
+	int64_t offset;
 
 	offset = fr_find(fd, BT_HEAD_SZ);
 //	bt_head.root = fr_find(fd, PAGE_SZ(ksize));
-	bt_head.root = 0L;
+	bt_head.root = 0;
 	bt_head.ksize = ksize;
 	fr_write(fd, offset, &bt_head, BT_HEAD_SZ);
 
 #ifdef DEBUG
-	fprintf(stderr, "bt_create: new tree with header at %ld, root at %ld\n", offset, bt_head.root);
+	fprintf(stderr, "bt_create: new tree with header at %" PRId64 ", root at %" PRId64 "\n", offset, bt_head.root);
 #endif /* DEBUG */
 
 	return offset;

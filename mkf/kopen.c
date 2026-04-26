@@ -27,7 +27,7 @@
 #include	<sys/types.h>
 #include	<sys/stat.h>
 
-int kopen(int unit, char *filnam, int mode, long *keys, long *keylen, long *reclen)
+int kopen(int unit, char *filnam, int mode, int32_t *keys, int32_t *keylen, int32_t *reclen)
 {
 	int		i;
 	int		openflags;

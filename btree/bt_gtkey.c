@@ -22,20 +22,18 @@
  *
  */
 
+#include <inttypes.h>
 #include "btree.h"
 
-int bt_gtkey(int fd, long bh_off, void *key, long *data)
+int bt_gtkey(int fd, int64_t bh_off, void *key, int64_t *data)
 {
 	int 	ksize;
 
 #ifdef FASTNEXT
-	int	status,
-			l,
-			r,
-			c;
-	static char	key_buf[KF_MXKYLN] = "";
-	static int	last_fd = -1;
-	static long	last_bh_off = -1L;
+	int	status, l, r, c;
+	static char    key_buf[KF_MXKYLN] = "";
+	static int     last_fd = -1;
+	static int64_t last_bh_off = -1;
 #endif /* FASTNEXT */
 
 	fr_read(fd, bh_off, &bt_head, BT_HEAD_SZ);
@@ -81,6 +79,7 @@ int bt_gtkey(int fd, long bh_off, void *key, long *data)
 	else
 	{
 		last_bh_off = -1;
+
 		last_fd = -1;
 		*key_buf = 0;
 	}
@@ -90,20 +89,17 @@ int bt_gtkey(int fd, long bh_off, void *key, long *data)
 #endif /* FASTNEXT */
 }
 
-int gtkey(int fd, int ksize, long ao, void *key, long *data)
+int gtkey(int fd, int ksize, int64_t ao, void *key, int64_t *data)
 {
-	int	c,
-			l,
-			r,
-			m;
-	int	status;
-	long	qo;
+	int     c, l, r, m;
+	int     status;
+	int64_t qo;
 
-	if(ao == 0L)
+	if(ao == 0)
 		return K_NSR;
 
 #ifdef DEBUG
-	fprintf(stderr, "gtkey: ksize=%d, page_off=%ld, data=%ld\n", ksize, ao, *data);
+	fprintf(stderr, "gtkey: ksize=%d, page_off=%" PRId64 ", data=%" PRId64 "\n", ksize, ao, *data);
 #endif /* DEBUG */
 
 	fr_read(fd, ao, &pg_a, PAGE_SZ(ksize));
@@ -137,15 +133,15 @@ int gtkey(int fd, int ksize, long ao, void *key, long *data)
 	return status;
 }
 
-int next(int fd, int ksize, int c, void *key, long *data)
+int next(int fd, int ksize, int c, void *key, int64_t *data)
 {
-	if((c == pg_a.n_page) && (pg_a.e[c - 1].p == 0L))
+	if((c == pg_a.n_page) && (pg_a.e[c - 1].p == 0))
 		return K_NSR;
 
-	else if(pg_a.e[c - 1].p != 0L)
+	else if(pg_a.e[c - 1].p != 0)
 	{
 		fr_read(fd, pg_a.e[c - 1].p, &pg_a, PAGE_SZ(ksize));
-		while(pg_a.p0 != 0L)
+		while(pg_a.p0 != 0)
 			fr_read(fd, pg_a.p0, &pg_a, PAGE_SZ(ksize));
 
 		bt_keycp(key, 0, pg_a.key, 0, ksize);

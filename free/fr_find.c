@@ -25,11 +25,11 @@
 #include	<unistd.h>
 #include	"free.h"
 
-long fr_find(int fd, unsigned int blen)
+int64_t fr_find(int fd, unsigned int blen)
 {
-	static long	found;
-	static long fl;
-	static info_t itemp;
+	static int64_t  found;
+	static int64_t  fl;
+	static info_t   itemp;
 
 	/* are we in a hurry ? */
 	if(!(_fr_mode & FR_LOADFAST))
@@ -54,7 +54,7 @@ long fr_find(int fd, unsigned int blen)
 	}
 
 	/* OK, so we have to go to the EOF */
-	if((found = lseek(fd, 0L, SEEK_END)) == -1L)
+	if((found = lseek(fd, 0L, SEEK_END)) == (off_t)-1)
 		ErrorMsg("fr_find: lseek");
 
 	/* write nulls to change EOF */

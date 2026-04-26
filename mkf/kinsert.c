@@ -26,7 +26,7 @@
 
 int kinsert(int unit, void *key, void *buff)
 {
-	long	offset;
+	int64_t offset;
 	int	keyno;
 
 	kf_dataulk(unit);

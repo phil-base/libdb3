@@ -24,7 +24,7 @@
 
 #include	"db3.h"
 
-void tx_free(int fd, long offset)
+void tx_free(int fd, int64_t offset)
 {
 	int				len;
 

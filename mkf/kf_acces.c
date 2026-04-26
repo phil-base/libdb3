@@ -22,12 +22,13 @@
  *
  */
 
+#include <inttypes.h>
 #include	"mkf.h"
 
 int kf_access(int unit, int keyno, void *key, void *buff, int (*accessmode)())
 {
-	int status;
-	long	offset;
+	int     status;
+	int64_t offset;
 
 #ifdef  UNIX
 	kf_dataulk(unit);
@@ -35,7 +36,7 @@ int kf_access(int unit, int keyno, void *key, void *buff, int (*accessmode)())
 #endif  /* UNIX */
 
 #ifdef	DEBUG
-	fprintf(stderr, "KF_ACCES: keyno = %d, tree header = %ld, RLEN=%d\n", keyno, BH_OFF(keyno), RLEN);
+	fprintf(stderr, "KF_ACCES: keyno = %d, tree header = %" PRId64 ", RLEN=%d\n", keyno, BH_OFF(keyno), RLEN);
 #endif	/* DEBUG */
 
 	if((status = (*accessmode)(DB, BH_OFF(keyno), KEY(key, keyno), &offset)) != K_OK)

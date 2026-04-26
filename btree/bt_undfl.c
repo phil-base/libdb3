@@ -24,13 +24,10 @@
 
 #include "btree.h"
 
-int bt_underflow(int fd, int ksize, long co, long ao, int s)
+int bt_underflow(int fd, int ksize, int64_t co, int64_t ao, int s)
 {
-	int	i,
-			k,
-			mb,
-			mc;
-	long	bo;
+	int     i, k, mb, mc;
+	int64_t bo;
 
 	fr_read(fd, ao, &pg_a, PAGE_SZ(ksize));
 	fr_read(fd, co, &pg_c, PAGE_SZ(ksize));

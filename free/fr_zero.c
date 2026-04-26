@@ -24,7 +24,7 @@
 
 #include	"free.h"
 
-long fr_zero(void)
+int64_t fr_zero(void)
 {
-    return (long)(sizeof fr_info);
+    return (int64_t)(sizeof fr_info);
 }

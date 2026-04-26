@@ -30,6 +30,7 @@
 
 #include    <stdio.h>
 #include    <fcntl.h>
+#include    <stdint.h>
 #include    <stdlib.h>
 #include    <string.h>
 #include    <unistd.h>
@@ -37,8 +38,8 @@
 
 struct version_t
 {
-	long	id,
-		sub_ver;
+	int32_t id;
+	int32_t sub_ver;
 };
 
 /* return codes for kcheck */
@@ -49,25 +50,25 @@ struct version_t
 #define	MXUNITS	17
 struct _KF_UNITS
 {
-	 int		file;
-	 int		mode;
+	int     file;
+	int     mode;
 
-	 long		keys;
-	 unsigned long	keylen[KF_MXKY];
-	 unsigned long	reclen;
-	 long		bh_off[KF_MXKY];
+	int32_t keys;
+	int32_t keylen[KF_MXKY];
+	int32_t reclen;
+	int64_t bh_off[KF_MXKY];
 
-	 long		offset;
-	 int		locked;
+	int64_t offset;
+	int     locked;
 };
 
-/* data header record */
+/* data header record — written directly to disk; fields are host-endian */
 struct _DATAHEAD
 {
-	 long		reclen;
-	 long		keys;
-	 long		keylen[KF_MXKY];
-	 long		bh_off[KF_MXKY];
+	int32_t reclen;
+	int32_t keys;
+	int32_t keylen[KF_MXKY];
+	int64_t bh_off[KF_MXKY];
 };
 
 /* externs */
@@ -97,13 +98,13 @@ extern struct _DATAHEAD datahead;
 #ifndef __cplusplus
 unsigned int kf_keysz(int unit, int keyno);
 int kf_access(int unit, int keyno, void *key, void *buff, int (*accessmode)());
-int kf_datalk(int unit, void *buff, int lockmode, long offset);
+int kf_datalk(int unit, void *buff, int lockmode, int64_t offset);
 int kf_dataulk(int unit);
 int ktraverse(int unit, int keyno, void (*fn)(const void *));
 #else
 extern "C" unsigned int kf_keysz(int unit, int keyno);
 extern "C" int kf_access(int unit, int keyno, void *key, void *buff, int (*accessmode)());
-extern "C" int kf_datalk(int unit, void *buff, int lockmode, long offset);
+extern "C" int kf_datalk(int unit, void *buff, int lockmode, int64_t offset);
 extern "C" int kf_dataulk(int unit);
 extern "C" int ktraverse(int unit, int keyno, void (*fn)(const void *));
 #endif /* __cpluscplus */

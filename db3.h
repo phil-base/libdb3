@@ -26,9 +26,11 @@
 ** Public Function declarations for DB3 Library
 */
 
+#include <stdint.h>
+
 /* Version info */
-#define VERSION 1L
-#define SUB_VER 3L
+#define VERSION 1
+#define SUB_VER 4
 
 /* internal limits */
 #define KF_MXKY     5
@@ -68,22 +70,22 @@ void _db3_fatal(const char *msg);
 #define ErrorMsg(s) _db3_fatal(s)
 
 #ifndef __cplusplus
-long bt_create(int fd, int ksize);
-int bt_delete(int fd, long bh_off, void *key);
-int bt_eqkey(int fd, long bh_off, void *key, long *data);
-int bt_gtkey(int fd, long bh_off, void *key, long *data);
-int bt_ltkey(int fd, long bh_off, void *key, long *data);
-int bt_insert(int fd, long bh_off, void *key, long *offset);
-void bt_traverse(int fd, long bh_off, void (*fn)(int, long));
+int64_t bt_create(int fd, int ksize);
+int bt_delete(int fd, int64_t bh_off, void *key);
+int bt_eqkey(int fd, int64_t bh_off, void *key, int64_t *data);
+int bt_gtkey(int fd, int64_t bh_off, void *key, int64_t *data);
+int bt_ltkey(int fd, int64_t bh_off, void *key, int64_t *data);
+int bt_insert(int fd, int64_t bh_off, void *key, int64_t *offset);
+void bt_traverse(int fd, int64_t bh_off, void (*fn)(int, int64_t));
 
 void fr_close(int fd);
-void fr_fill(int fd, long offset, char filler, unsigned int blen);
-long fr_find(int fd, unsigned int blen);
-void fr_free(int fd, long offset, unsigned int blen);
+void fr_fill(int fd, int64_t offset, char filler, unsigned int blen);
+int64_t fr_find(int fd, unsigned int blen);
+void fr_free(int fd, int64_t offset, unsigned int blen);
 int fr_open(char *name, int flags);
-void fr_read(int fd, long offset, void *buf, unsigned int blen);
-void fr_write(int fd, long offset, void *buf, unsigned int blen);
-long fr_zero(void);
+void fr_read(int fd, int64_t offset, void *buf, unsigned int blen);
+void fr_write(int fd, int64_t offset, void *buf, unsigned int blen);
+int64_t fr_zero(void);
 
 void kclose(int unit);
 int kdelete(int unit, int keyno, void *key);
@@ -91,7 +93,7 @@ int kcheck(int unit);
 int kinsert(int unit, void *key, void *buff);
 int knext(int unit, int keyno, void *key, void *buff);
 int knextkey(int unit, int keyno, void *key);
-int kopen(int unit, char *filnam, int mode, long *keys, long *keylen, long *reclen);
+int kopen(int unit, char *filnam, int mode, int32_t *keys, int32_t *keylen, int32_t *reclen);
 int kprev(int unit, int keyno, void *key, void *buff);
 int kread(int unit, int keyno, void *key, void *buff);
 int kseekkey(int unit, int keyno, void *key);
@@ -103,27 +105,27 @@ void kunlock(int unit);
 int kwrite(int unit, void *buff);
 int ktraverse(int unit, int keyno, void (*_fn)(const void *));
 
-long tx_write(int fd, long offset, char *buf);
-char *tx_read(int fd, long offset, char *buf);
-void tx_free(int fd, long offset);
+int64_t tx_write(int fd, int64_t offset, char *buf);
+char *tx_read(int fd, int64_t offset, char *buf);
+void tx_free(int fd, int64_t offset);
 
 #else
-extern "C" long bt_create(int fd, int ksize);
-extern "C" int bt_delete(int fd, long bh_off, void *key);
-extern "C" int bt_eqkey(int fd, long bh_off, void *key, long *data);
-extern "C" int bt_gtkey(int fd, long bh_off, void *key, long *data);
-extern "C" int bt_ltkey(int fd, long bh_off, void *key, long *data);
-extern "C" int bt_insert(int fd, long bh_off, void *key, long *offset);
-extern "C" void bt_traverse(int fd, long bh_off, void (*fn)(int, long));
+extern "C" int64_t bt_create(int fd, int ksize);
+extern "C" int bt_delete(int fd, int64_t bh_off, void *key);
+extern "C" int bt_eqkey(int fd, int64_t bh_off, void *key, int64_t *data);
+extern "C" int bt_gtkey(int fd, int64_t bh_off, void *key, int64_t *data);
+extern "C" int bt_ltkey(int fd, int64_t bh_off, void *key, int64_t *data);
+extern "C" int bt_insert(int fd, int64_t bh_off, void *key, int64_t *offset);
+extern "C" void bt_traverse(int fd, int64_t bh_off, void (*fn)(int, int64_t));
 
 extern "C" void fr_close(int fd);
-extern "C" void fr_fill(int fd, long offset, char filler, unsigned int blen);
-extern "C" long fr_find(int fd, unsigned int blen);
-extern "C" void fr_free(int fd, long offset, unsigned int blen);
+extern "C" void fr_fill(int fd, int64_t offset, char filler, unsigned int blen);
+extern "C" int64_t fr_find(int fd, unsigned int blen);
+extern "C" void fr_free(int fd, int64_t offset, unsigned int blen);
 extern "C" int fr_open(char *name, int flags);
-extern "C" void fr_read(int fd, long offset, void *buf, unsigned int blen);
-extern "C" void fr_write(int fd, long offset, void *buf, unsigned int blen);
-extern "C" long fr_zero(void);
+extern "C" void fr_read(int fd, int64_t offset, void *buf, unsigned int blen);
+extern "C" void fr_write(int fd, int64_t offset, void *buf, unsigned int blen);
+extern "C" int64_t fr_zero(void);
 
 extern "C" void kclose(int unit);
 extern "C" int kdelete(int unit, int keyno, void *key);
@@ -131,7 +133,7 @@ extern "C" int kcheck(int unit);
 extern "C" int kinsert(int unit, void *key, void *buff);
 extern "C" int knext(int unit, int keyno, void *key, void *buff);
 extern "C" int knextkey(int unit, int keyno, void *key);
-extern "C" int kopen(int unit, char *filnam, int mode, int *keys, int *keylen, int *reclen);
+extern "C" int kopen(int unit, char *filnam, int mode, int32_t *keys, int32_t *keylen, int32_t *reclen);
 extern "C" int kprev(int unit, int keyno, void *key, void *buff);
 extern "C" int kread(int unit, int keyno, void *key, void *buff);
 extern "C" int kseekkey(int unit, int keyno, void *key);
@@ -143,8 +145,8 @@ extern "C" void kunlock(int unit);
 extern "C" int kwrite(int unit, void *buff);
 extern "C" int ktraverse(int unit, int keyno, void (*_fn)(const void *));
 
-extern "C" long tx_write(int fd, long offset, char *buf);
-extern "C" char *tx_read(int fd, long offset, char *buf);
-extern "C" void tx_free(int fd, long offset);
+extern "C" int64_t tx_write(int fd, int64_t offset, char *buf);
+extern "C" char *tx_read(int fd, int64_t offset, char *buf);
+extern "C" void tx_free(int fd, int64_t offset);
 
 #endif /* cplusplus */

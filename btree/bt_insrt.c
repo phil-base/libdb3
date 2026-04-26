@@ -22,9 +22,10 @@
  *
  */
 
+#include <inttypes.h>
 #include "btree.h"
 
-int bt_insert(int fd, long bh_off, void *key, long *offset)
+int bt_insert(int fd, int64_t bh_off, void *key, int64_t *offset)
 {
 	item_t	v;
 	int		status;
@@ -32,7 +33,7 @@ int bt_insert(int fd, long bh_off, void *key, long *offset)
 
 	fr_read(fd, bh_off, &bt_head, BT_HEAD_SZ);
 	v.offset = *offset;
-	v.p = 0L;
+	v.p = 0;
 
 	bt_keycp(key_buf, 0, key, 0, bt_head.ksize);
 
@@ -41,7 +42,7 @@ int bt_insert(int fd, long bh_off, void *key, long *offset)
 #ifdef	DEBUG
 		{
 			int pw;
-			fprintf(stderr, "ksize=%d offset=%ld - new_record\n", bt_head.ksize, bh_off);
+			fprintf(stderr, "ksize=%d offset=%" PRId64 " - new_record\n", bt_head.ksize, bh_off);
 			for(pw = 0; pw < bt_head.ksize; ++pw)
 				fprintf(stderr, "%d ", key_buf[pw]);
 			fprintf(stderr, "\n");
@@ -52,7 +53,7 @@ int bt_insert(int fd, long bh_off, void *key, long *offset)
 		pg_a.p0 = bt_head.root;
 		pg_a.e[0] = v;
 		bt_keycp(pg_a.key, 0, key_buf, 0, bt_head.ksize);
-		bt_head.root = fr_find(fd, PAGE_SZ(bt_head.ksize));
+		bt_head.root = (int64_t)fr_find(fd, PAGE_SZ(bt_head.ksize));
 		fr_write(fd, bt_head.root, &pg_a, PAGE_SZ(bt_head.ksize));
 		fr_write(fd, bh_off, &bt_head, BT_HEAD_SZ);
 
@@ -62,18 +63,18 @@ int bt_insert(int fd, long bh_off, void *key, long *offset)
 		return status;
 }
 
-int	bt_search(int fd, int ksize, long ao, void *key, item_t *v)
+int	bt_search(int fd, int ksize, int64_t ao, void *key, item_t *v)
 {
 	int	i,
 			c,
 			l,
 			r,
 			status;
-	long	qo;
-	char	key_buf[KF_MXKYLN];
-	item_t	u;
+	int64_t qo;
+	char    key_buf[KF_MXKYLN];
+	item_t  u;
 
-	if(ao == 0L)
+	if(ao == 0)
 		return B_SPLIT;
 
 	fr_read(fd, ao, &pg_a, PAGE_SZ(ksize));
@@ -179,7 +180,7 @@ int	bt_search(int fd, int ksize, long ao, void *key, item_t *v)
 		pg_b.p0 = v->p;
 
 		fr_write(fd, ao, &pg_a, PAGE_SZ(ksize));
-		fr_write(fd, (v->p = fr_find(fd, PAGE_SZ(ksize))), &pg_b, PAGE_SZ(ksize));
+		fr_write(fd, (v->p = (int64_t)fr_find(fd, PAGE_SZ(ksize))), &pg_b, PAGE_SZ(ksize));
 		return B_SPLIT;
 	}
 

@@ -24,7 +24,7 @@
 
 #include	"mkf.h"
 
-int kf_datalk(int unit, void *buff, int lockmode, long offset)
+int kf_datalk(int unit, void *buff, int lockmode, int64_t offset)
 {
 #ifdef  UNIX
 	struct flock	lock;

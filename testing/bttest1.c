@@ -22,6 +22,7 @@
  *
  */
 
+#include	<stdint.h>
 #include	<stdio.h>
 #include	<fcntl.h>
 #include	<stdlib.h>
@@ -40,9 +41,9 @@ struct rec_t
 
 int main(int argc, char *argv[])
 {
-	long	keys;
-	long	keylen;
-	long	rlen;
+	int32_t keys;
+	int32_t keylen;
+	int32_t rlen;
 	int	i,
 		j;
 	int	num_records;

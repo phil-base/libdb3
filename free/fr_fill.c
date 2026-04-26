@@ -27,7 +27,7 @@
 #include	<unistd.h>
 #include	"free.h"
 
-void fr_fill(int fd, long offset, char filler, unsigned int blen)
+void fr_fill(int fd, int64_t offset, char filler, unsigned int blen)
 {
 	void	*p;
 

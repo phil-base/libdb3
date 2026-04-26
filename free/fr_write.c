@@ -26,7 +26,7 @@
 #include	<unistd.h>
 #include	"free.h"
 
-void fr_write(int fd, long offset, void *buf, unsigned int blen)
+void fr_write(int fd, int64_t offset, void *buf, unsigned int blen)
 {
 #ifdef	DEBUG
 	printf("fr_write: fd=%d offset=%ld buf=%p blen=%u\n", fd, offset, buf, blen);

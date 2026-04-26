@@ -24,22 +24,20 @@
 
 #include "btree.h"
 
-int bt_ltkey(int fd, long bh_off, void *key, long *data)
+int bt_ltkey(int fd, int64_t bh_off, void *key, int64_t *data)
 {
 	fr_read(fd, bh_off, &bt_head, BT_HEAD_SZ);
 
 	return ltkey(fd, bt_head.ksize, bt_head.root, key, data);
 }
 
-int	ltkey(int fd, int ksize, long ao, void *key, long *data)
+int	ltkey(int fd, int ksize, int64_t ao, void *key, int64_t *data)
 {
-	int	c,
-			l,
-			r;
-	int	status;
-	long	qo;
+	int     c, l, r;
+	int     status;
+	int64_t qo;
 
-	if(ao == 0L)
+	if(ao == 0)
 		return K_NSR;
 
 	fr_read(fd, ao, &pg_a, PAGE_SZ(ksize));
@@ -58,10 +56,10 @@ int	ltkey(int fd, int ksize, long ao, void *key, long *data)
 	{
 		if(c > 1)
 		{
-			if(pg_a.e[c - 2].p != 0L)
+			if(pg_a.e[c - 2].p != 0)
 			{
 				fr_read(fd, pg_a.e[c - 1].p, &pg_a, PAGE_SZ(ksize));
-				while(pg_a.e[pg_a.n_page - 1].p != 0L)
+				while(pg_a.e[pg_a.n_page - 1].p != 0)
 					fr_read(fd, pg_a.e[pg_a.n_page - 1].p, &pg_a, PAGE_SZ(ksize));
 				*data = pg_a.e[pg_a.n_page - 1].offset;
 				bt_keycp(key, 0, pg_a.key, pg_a.n_page - 1, ksize);
@@ -76,10 +74,10 @@ int	ltkey(int fd, int ksize, long ao, void *key, long *data)
 			return K_OK;
 		}
 
-		if(pg_a.p0 != 0L)
+		if(pg_a.p0 != 0)
 		{
 			fr_read(fd, pg_a.p0, &pg_a, PAGE_SZ(ksize));
-			while(pg_a.e[pg_a.n_page - 1].p != 0L)
+			while(pg_a.e[pg_a.n_page - 1].p != 0)
 				fr_read(fd, pg_a.e[pg_a.n_page - 1].p, &pg_a, PAGE_SZ(ksize));
 			*data = pg_a.e[pg_a.n_page - 1].offset;
 			bt_keycp(key, 0, pg_a.key, pg_a.n_page - 1, ksize);

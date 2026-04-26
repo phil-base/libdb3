@@ -22,6 +22,7 @@
  *
  */
 
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -86,9 +87,9 @@ int main(void)
 {
 	int		status;
 
-	long		keys;
-	long		keylen[KF_MXKY];
-	long		rlen;
+	int32_t keys;
+	int32_t keylen[KF_MXKY];
+	int32_t rlen;
 
 	rec_t	rec;
 	char	key[10];

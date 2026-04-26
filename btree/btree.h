@@ -26,6 +26,7 @@
 #define BTREE_H
 
 #include	<fcntl.h>
+#include	<stdint.h>
 #include	<stdlib.h>
 #include	<string.h>
 #include	<stdio.h>
@@ -50,16 +51,16 @@ typedef struct item_t	item_t;
 
 struct item_t
 {
-	long p;					/* offset of page greater than this item */
-	long offset;			/* offset of data this item points to */
+	int64_t p;       /* offset of page greater than this item */
+	int64_t offset;  /* offset of data this item points to */
 };
 
 struct indx_t
 {
-	int		n_page;				/* number on page */
-	long		p0;					/* offset of page before this one */
-	item_t	e[2 * MN_PAGE];
-	char		key[2 * MN_PAGE * KF_MXKYLN];
+	int     n_page;
+	int64_t p0;
+	item_t  e[2 * MN_PAGE];
+	char    key[2 * MN_PAGE * KF_MXKYLN];
 };
 
 /* BTREE Header structure defines */
@@ -68,8 +69,8 @@ typedef struct bt_head_t	bt_head_t;
 
 struct bt_head_t
 {
-	int	ksize;
-	long	root;
+	int     ksize;
+	int64_t root;
 };
 
 
@@ -89,28 +90,28 @@ extern bt_head_t	bt_head;
 #define	ITEM_SZ								sizeof(item_t)
 
 #ifndef __cplusplus
-int bt_del(int fd, int ksize, long ao, void *key);
-int bt_remove(int fd, int ksize, long ao, long po, int k);
-int bt_underflow(int fd, int ksize, long co, long ao, int s);
-int eqkey(int fd, int ksize, long ao, void *key, long *data);
-int gtkey(int fd, int ksize, long ao, void *key, long *data);
-int next(int fd, int ksize, int c, void *key, long *data);
+int bt_del(int fd, int ksize, int64_t ao, void *key);
+int bt_remove(int fd, int ksize, int64_t ao, int64_t po, int k);
+int bt_underflow(int fd, int ksize, int64_t co, int64_t ao, int s);
+int eqkey(int fd, int ksize, int64_t ao, void *key, int64_t *data);
+int gtkey(int fd, int ksize, int64_t ao, void *key, int64_t *data);
+int next(int fd, int ksize, int c, void *key, int64_t *data);
 int bt_keycmp(char *k1, char *k2, int keylen);
-int bt_search(int fd, int ksize, long ao, void *key, item_t *v);
-int ltkey(int fd, int ksize, long ao, void *key, long *data);
-void bt_traverse(int fd, long bh_off, void (*fn)(int, long));
+int bt_search(int fd, int ksize, int64_t ao, void *key, item_t *v);
+int ltkey(int fd, int ksize, int64_t ao, void *key, int64_t *data);
+void bt_traverse(int fd, int64_t bh_off, void (*fn)(int, int64_t));
 
 #else
-extern "C" int bt_del(int fd, int ksize, long ao, void *key);
-extern "C" int bt_remove(int fd, int ksize, long ao, long po, int k);
-extern "C" int bt_underflow(int fd, int ksize, long co, long ao, int s);
-extern "C" int eqkey(int fd, int ksize, long ao, void *key, long *data);
-extern "C" int gtkey(int fd, int ksize, long ao, void *key, long *data);
-extern "C" int next(int fd, int ksize, int c, void *key, long *data);
+extern "C" int bt_del(int fd, int ksize, int64_t ao, void *key);
+extern "C" int bt_remove(int fd, int ksize, int64_t ao, int64_t po, int k);
+extern "C" int bt_underflow(int fd, int ksize, int64_t co, int64_t ao, int s);
+extern "C" int eqkey(int fd, int ksize, int64_t ao, void *key, int64_t *data);
+extern "C" int gtkey(int fd, int ksize, int64_t ao, void *key, int64_t *data);
+extern "C" int next(int fd, int ksize, int c, void *key, int64_t *data);
 extern "C" int bt_keycmp(char *k1, char *k2, int keylen);
-extern "C" int bt_search(int fd, int ksize, long ao, void *key, item_t *v);
-extern "C" int ltkey(int fd, int ksize, long ao, void *key, long *data);
-extern "C" void bt_traverse(int fd, long bh_off, void (*fn)(int, long));
+extern "C" int bt_search(int fd, int ksize, int64_t ao, void *key, item_t *v);
+extern "C" int ltkey(int fd, int ksize, int64_t ao, void *key, int64_t *data);
+extern "C" void bt_traverse(int fd, int64_t bh_off, void (*fn)(int, int64_t));
 
 #endif /* __cplusplus */
 #endif /* BTREE_H */
