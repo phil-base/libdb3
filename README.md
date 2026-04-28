@@ -1,6 +1,6 @@
 # DB3 — Database Library
 
-[![CI](https://github.com/OWNER/db3/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/db3/actions/workflows/ci.yml)
+[![CI](https://github.com/phil-base/libdb3/actions/workflows/ci.yml/badge.svg)](https://github.com/phil-base/libdb3/actions/workflows/ci.yml)
 
 A C11 database library providing free-space management, B-tree indexes, and a
 multi-keyed record-based file. The API is modelled after the Sculptor database
