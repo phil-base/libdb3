@@ -3,8 +3,5 @@
 *.a
 build/
 
-# Test data files
-testing/bttest.dat
-testing/kftest.dat
-bttest.dat
-kftest.dat
+# Test data files (written to CWD when binaries run outside ctest)
+*.dat

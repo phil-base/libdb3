@@ -68,6 +68,12 @@ install(TARGETS db3
 )
 install(FILES db3.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/db3)
 
+# pkg-config
+configure_file(db3.pc.in db3.pc @ONLY)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/db3.pc
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig
+)
+
 # Test programs
 enable_testing()
 
@@ -78,3 +84,7 @@ add_test(NAME bttest COMMAND bttest)
 add_executable(bttest1 testing/bttest1.c)
 target_link_libraries(bttest1 PRIVATE db3)
 add_test(NAME bttest1 COMMAND bttest1)
+
+add_executable(test_suite testing/test_suite.c)
+target_link_libraries(test_suite PRIVATE db3)
+add_test(NAME test_suite COMMAND test_suite)
